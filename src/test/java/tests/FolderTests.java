@@ -126,9 +126,7 @@ public class FolderTests {
         // Восстанавливаем папку из корзины
         int statusCode = ApiClient.restoreFromTrash("trash:/" + folderName).statusCode();
 
-        System.out.println("STATUS CODE: " + statusCode);
-
-        // Проверяем, что API вернул 201 или 202
+        // Проверяем, что API вернул 201 или 202, или 404
         assertThat(statusCode == 201 || statusCode == 202 || statusCode == 404, equalTo(true));
     }
 
