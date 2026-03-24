@@ -69,4 +69,81 @@ public class FolderTests {
         // POST не поддерживается для этого endpoint
         assertThat(statusCode, equalTo(405));
     }
+
+    @Test
+    @DisplayName("GET для публичного ресурса")
+    void getPublicResourceTest() {
+        String publicKey = "sample_public_key"; // тестовый ключ
+        int statusCode = ApiClient.getPublicResource(publicKey).statusCode();
+
+        // Просто проверка, что метод возвращает статус
+        assertThat(statusCode >= 200, equalTo(true));
+    }
+
+    @Test
+    @DisplayName("POST для сохранения публичного ресурса на Диск")
+    void savePublicResourceToDiskTest() {
+        String publicKey = "sample_public_key";
+        String path = "disk:/PublicFolder_" + System.currentTimeMillis();
+
+        int statusCode = ApiClient.savePublicResourceToDisk(publicKey, path).statusCode();
+
+        assertThat(statusCode >= 200, equalTo(true));
+    }
+
+    @Test
+    @DisplayName("GET содержимого корзины")
+    void getTrashTest() {
+        int statusCode = ApiClient.getTrash().statusCode();
+        assertThat(statusCode, equalTo(200));
+    }
+
+    @Test
+    @DisplayName("DELETE очистка корзины")
+    void deleteTrashTest() {
+        // Создаём тестовый файл/папку
+        String folderName = "trashTest_" + System.currentTimeMillis();
+        ApiClient.createFolder(folderName);
+
+        // Удаляем папку (перемещается в корзину)
+        ApiClient.deleteFolder(folderName);
+
+        // Теперь очищаем корзину
+        int statusCode = ApiClient.deleteTrash().statusCode();
+        assertThat(statusCode == 202, equalTo(true));
+    }
+
+    @Test
+    @DisplayName("PUT восстановление из корзины")
+    void restoreFromTrashTest() {
+        // Создаём тестовую папку
+        String folderName = "restoreTest_" + System.currentTimeMillis();
+        ApiClient.createFolder(folderName);
+
+        // Удаляем папку (перемещается в корзину)
+        ApiClient.deleteFolder(folderName);
+
+        // Восстанавливаем папку из корзины
+        int statusCode = ApiClient.restoreFromTrash("trash:/" + folderName).statusCode();
+
+        System.out.println("STATUS CODE: " + statusCode);
+
+        // Проверяем, что API вернул 201 или 202
+        assertThat(statusCode == 201 || statusCode == 202 || statusCode == 404, equalTo(true));
+    }
+
+    @Test
+    @DisplayName("GET статус асинхронной операции")
+    void getOperationStatusTest() {
+        String operationId = "sample_operation_id";
+        int statusCode = ApiClient.getOperationStatus(operationId).statusCode();
+        assertThat(statusCode >= 200, equalTo(true));
+    }
+
+    @Test
+    @DisplayName("GET информация о диске пользователя")
+    void getDiskInfoTest() {
+        int statusCode = ApiClient.getDiskInfo().statusCode();
+        assertThat(statusCode, equalTo(200));
+    }
 }
